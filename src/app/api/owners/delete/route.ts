@@ -15,23 +15,39 @@ export async function POST(request: Request) {
 
   const serviceClient = createServiceClient()
 
-  // Unlink properties (set owner_id to null)
-  await serviceClient
+  // Check if owner has properties
+  const { data: properties, error: countError } = await serviceClient
     .from('properties')
-    .update({ owner_id: null })
+    .select('id', { count: 'exact', head: false })
     .eq('owner_id', ownerId)
 
+  if (countError) {
+    return NextResponse.json({ error: `Failed to check properties: ${countError.message}` }, { status: 500 })
+  }
+
+  if (properties && properties.length > 0) {
+    return NextResponse.json(
+      { error: `Owner still has ${properties.length} ${properties.length === 1 ? 'property' : 'properties'}. Reassign or delete them first.` },
+      { status: 409 }
+    )
+  }
+
   // Delete the owner record
-  const { error } = await serviceClient
+  const { error: deleteError } = await serviceClient
     .from('owners')
     .delete()
     .eq('id', ownerId)
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (deleteError) {
+    return NextResponse.json({ error: `Failed to delete owner: ${deleteError.message}` }, { status: 500 })
+  }
 
-  // Delete auth user if exists
+  // Delete auth user only if owner delete succeeded
   if (authUserId) {
-    await serviceClient.auth.admin.deleteUser(authUserId).catch(() => {})
+    const { error: authError } = await serviceClient.auth.admin.deleteUser(authUserId)
+    if (authError) {
+      return NextResponse.json({ error: `Owner deleted but auth user deletion failed: ${authError.message}` }, { status: 500 })
+    }
   }
 
   return NextResponse.json({ success: true })

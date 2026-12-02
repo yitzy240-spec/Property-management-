@@ -6,14 +6,16 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 
-export function OwnerDeleteButton({ ownerId, ownerName, authUserId }: {
+export function OwnerDeleteButton({ ownerId, ownerName, authUserId, propertyCount = 0 }: {
   ownerId: string
   ownerName: string
   authUserId: string | null
+  propertyCount?: number
 }) {
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const hasProperties = propertyCount > 0
 
   async function handleDelete() {
     setDeleting(true)
@@ -33,6 +35,15 @@ export function OwnerDeleteButton({ ownerId, ownerName, authUserId }: {
       setDeleting(false)
       setConfirming(false)
     }
+  }
+
+  if (hasProperties) {
+    return (
+      <Button size="sm" variant="outline" className="h-8 gap-1 text-xs" disabled title={`Cannot delete: owner has ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'}`}>
+        <Trash2 className="h-3 w-3" />
+        Delete
+      </Button>
+    )
   }
 
   if (confirming) {
