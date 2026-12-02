@@ -128,10 +128,10 @@ export default async function OwnerDetailPage({
             <div>
               <p className="text-sm font-medium">Delete Owner</p>
               <p className="text-xs text-muted-foreground">
-                Properties will be unlinked, not deleted. This cannot be undone.
+                Reassign or delete all properties first. This cannot be undone.
               </p>
             </div>
-            <OwnerDeleteButton ownerId={owner.id} ownerName={owner.full_name} authUserId={owner.auth_user_id} />
+            <OwnerDeleteButton ownerId={owner.id} ownerName={owner.full_name} authUserId={owner.auth_user_id} propertyCount={properties?.length ?? 0} />
           </div>
         </div>
       </section>
