@@ -51,3 +51,7 @@ marcus-lodgify.png
 /playwright-report/
 .tmp/
 marcus-code-agent-skill.zip
+
+# PWA build artifacts
+/public/sw.js
+/public/workbox-*.js
