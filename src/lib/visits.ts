@@ -84,11 +84,17 @@ export async function getPropertyVisitStatuses(
     const activeBooking = activeBookingMap.get(p.id)
     const lastCheckout = lastCheckoutMap.get(p.id)
 
-    const candidates = [p.created_at.split('T')[0]]
+    // Only fall back to created_at if there are no visits AND no past checkouts
+    const candidates = []
     if (lastVisit) candidates.push(lastVisit.date)
     if (lastCheckout) candidates.push(lastCheckout)
 
-    const baseDate = candidates.sort().pop()!
+    // If we have at least one visit or checkout, use the latest one
+    // Otherwise fall back to property creation date
+    const baseDate = candidates.length > 0 
+      ? candidates.sort().pop()!
+      : p.created_at.split('T')[0]
+
     const due = new Date(baseDate)
     due.setDate(due.getDate() + 14)
 
